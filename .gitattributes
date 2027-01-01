@@ -1,0 +1,4 @@
+# Every file is stored and checked out exactly as committed: no line-ending conversion.
+# The checks (npm run check, npm run verify) compare files byte for byte, so a checkout
+# that rewrote LF to CRLF would make them fail. All text files in this repository use LF.
+* -text

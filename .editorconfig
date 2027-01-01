@@ -1,0 +1,21 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+
+# Hand-written sources: keep them tidy.
+[*.{mjs,json,md,yml}]
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+# Generated, copied or vendored files are compared byte for byte: an editor must not touch them.
+[{sites/*/public/**,shared/brand/**,licenses/**,engine/package-lock.json}]
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_size = unset

@@ -1,0 +1,16 @@
+{
+  "name": "ub-engine",
+  "version": "2.0.0",
+  "private": true,
+  "description": "UBERMENSCH v2 three.js engine (WebGL2), bundled to one classic IIFE script.",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  }
+}

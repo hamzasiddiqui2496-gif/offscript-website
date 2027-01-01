@@ -1,0 +1,25 @@
+# dependencies (only engine/ has any, and only when the engine is rebuilt)
+node_modules/
+engine/dist/
+
+# Cloudflare Wrangler: local state, and a config it may write by itself
+.wrangler/
+wrangler.toml
+wrangler.json
+wrangler.jsonc
+
+# secrets
+.env
+.env.*
+*.env
+.dev.vars
+
+# logs, OS and editor files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp

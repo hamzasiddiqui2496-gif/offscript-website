@@ -1,0 +1,148 @@
+UBERENGINE 2.0.0  -  offscript / UBERMENSCH v2 real-time engine
+====================================================================
+
+One classic script, no ES-module imports, no network at runtime. Works from file:// and http(s).
+three.js 0.170.0 (r170, MIT) is bundled inside dist/ub-engine.js (pinned in package.json).
+
+  <script src="engine/dist/ub-engine.js"></script>      -> window.UberEngine
+
+
+1. GLOBAL
+---------
+UberEngine.version      '2.0.0'
+UberEngine.three        '170'                three.js revision bundled
+UberEngine.scenes       ['journey','summit','tunnel','lattice','rails','core','monolith']
+UberEngine.chapters     ['summit','ascent','lattice','rails','core','monolith']   (journey chapter names, index 0..5)
+UberEngine.tokens       { void, obsidian, chrome, aqua, ultraviolet, aurum, white }  (hex, read-only copy)
+UberEngine.supported()  -> boolean. true when a WebGL2 context can be created. Cached. Never throws.
+UberEngine.create(canvas, opts) -> instance. NEVER throws (bad canvas / no WebGL2 / shader failure /
+                        context loss all arrive as an 'error' event; the canvas is left transparent).
+
+
+2. create(canvas, opts)
+-----------------------
+canvas          HTMLCanvasElement. Size it with CSS (e.g. position:fixed; inset:0; width:100%; height:100%).
+                The engine reads clientWidth/clientHeight, observes resizes itself (ResizeObserver) and
+                never attaches pointer/touch listeners: the page may set pointer-events:none on it.
+opts.scene      'journey' (default) | 'summit' | 'tunnel' | 'lattice' | 'rails' | 'core' | 'monolith'
+opts.quality    'auto' (default) | 'low' | 'high'.  'auto' = med on desktop, low on touch/coarse-pointer
+                devices, then an fps ladder adjusts it (see 6).  'low'/'high' pin the tier (no ladder).
+opts.reducedMotion  boolean (default false). true = one calm static frame: no loop, no shake/flash/streaks.
+                The frame is re-rendered only when setProgress/setChapter/resize is called.
+                Pass matchMedia('(prefers-reduced-motion: reduce)').matches.
+opts.dprCap     number, default 2. Upper bound for devicePixelRatio (tiers cap further: low 1, med 1.5, high 2).
+opts.palette    optional { void, obsidian, chrome, aqua, ultraviolet, aurum, white } hex overrides.
+opts.assetBase  string, default '../assets/gen/'. Base path for optional texture slots (see 7).
+opts.textures   optional { sky, portal, monolith } filenames overriding the default slot names.
+opts.autoStart  boolean, default true. false = build + render nothing until start().
+
+
+3. INSTANCE
+-----------
+instance.capabilities   { renderer: 'webgl2' | 'none', quality: 'low' | 'med' | 'high' }  (live: follows the ladder)
+                        ('webgl1' is never reported: three r170 is WebGL2-only; no WebGL2 -> 'none' + 'error')
+instance.scene          resolved scene name
+setProgress(p)          0..1 scroll progress through the scene. Journey: the camera rides a CatmullRom spline
+                        and eases toward p (critically damped, ~0.4 s) so raw scroll values are fine.
+                        Demo scenes ignore it (they loop on time).
+setPointer(nx, ny)      -1..1 each (x right, y up). Smoothed camera parallax. Ignored in reduced motion.
+setChapter(i)           0..5 -> setProgress(i/6 + 1/12) (the chapter's hero moment).
+resize()                re-read the canvas CSS size (also automatic via ResizeObserver).
+start() / pause()       user-level run/pause. The loop ALSO pauses by itself while the canvas is off-screen
+                        (IntersectionObserver) or the tab is hidden, and resumes when visible again.
+dispose()               stop, free GPU resources, release the WebGL context. Idempotent.
+on(name, fn) / off(name, fn)
+getState()              { progress, target, chapter, quality, dpr, running, fps }   (debug / HUD)
+
+
+4. EVENTS
+---------
+'ready'    { renderer:'webgl2', quality, scene }   after shaders are compiled and the first frame is drawn.
+           Sticky: a listener added later still fires. Use it to fade the canvas in over the CSS fallback.
+'error'    { message, error }   any failure. Sticky. Nothing is rendered afterwards -> show the CSS fallback.
+'fps'      { fps, quality, dpr, renderScale }   about once per second while running.
+'chapter'  { index }   journey only, when the eased progress crosses a chapter boundary.
+
+Recommended page wiring
+    var ok = window.UberEngine && UberEngine.supported();
+    if (ok) {
+      var ub = UberEngine.create(canvas, { scene:'journey', reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches });
+      ub.on('ready', function(){ canvas.classList.add('is-live'); });          // CSS: canvas{opacity:0} .is-live{opacity:1}
+      ub.on('error', function(){ document.documentElement.classList.add('no-webgl'); });
+      addEventListener('scroll', function(){ ub.setProgress(scrollY / (document.documentElement.scrollHeight - innerHeight)); }, {passive:true});
+      addEventListener('pointermove', function(e){ ub.setPointer(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight*2-1)); }, {passive:true});
+    }
+
+
+5. SCENES
+---------
+journey   ONE persistent world, six chapters driven by setProgress (chapter i = [i/6, (i+1)/6]):
+          0 summit    0.000-0.167  monolith on the obsidian mirror, dormant portal-sun (sliced disc) awakens behind it
+          1 ascent    0.167-0.333  rise over the god-ray cloud-sea, rings of the light tunnel ignite ahead
+          2 lattice   0.333-0.500  blast through the ring tunnel (warp streaks) into the hologram city / 8 data strata
+          3 rails     0.500-0.667  skim 22 rails of light through corridor gates toward the horizon singularity
+          4 core      0.667-0.833  orbit the singularity (accretion disk, lensing, gyro rings); OVERLOAD at p=0.78:
+                                   bloom peak + flash + camera shake (impact)
+          5 monolith  0.833-1.000  the giant monolith parts; a door of Ion light, god-rays, light on the mirror floor.
+                                   p=1 is a stable end frame (safe behind a CTA)
+          Second impact (soft) at p=0.975.
+summit    monolith + portal-sun breathing between dormant and awake, slow camera arc
+tunnel    endless flight through the instrument rings with warp streaks
+lattice   dolly down the avenue of the hologram city, radial scan pulses, data packets on the strata
+rails     glide over the rails of light, packets streaming to the singularity
+core      orbit of the singularity, overload pulse + shake every 14 s
+monolith  the monolith opening / closing on an 18 s cycle
+
+Composition notes for layout: journey keeps its focal light near the horizontal centre; the lower third
+(mirror floor) and the left/right thirds are calm enough for text with a scrim. Palette budget is held by
+design: Plasma Aqua primary light, Ultraviolet secondary (rings, strata, disk edge), Aurum only on one
+rail, one tunnel ring, one city spire and <1% of particles.
+
+
+6. QUALITY / PERFORMANCE
+------------------------
+tier   DPR cap  particles  planar reflection  scene MSAA  bloom res  god-ray samples
+low    1.0      32 000     off (analytic sky)  0          1/4        28
+med    1.5      100 000    0.33 res            0          1/2        44
+high   2.0      150 000    0.5 res             4x         1/2        64
+'auto': starts med (desktop) / low (touch). Every 1.5 s the MEDIAN frame time is checked (one-off hitches
+are ignored); two consecutive windows under 43 fps step down (high->med->low, then render scale 1.0->0.85->0.7).
+Sustained >=57 fps on med upgrades once to high. Never upgrades after a downgrade.
+Cloud layers / fbm octaves / strata count are fixed at creation by the starting tier.
+One WebGL context per instance. The harness mounts 7 at once; a page should mount 1-2.
+
+
+7. OPTIONAL TEXTURE SLOTS
+-------------------------
+If window.UB_GEN (from ../assets/gen/registry.js) lists the file, it is loaded from opts.assetBase:
+   ub-01.jpg  sky      projected backdrop panorama, +-90 deg around the heading, horizon at 30% image height,
+                       darkened/desaturated and added at 35%. Best: wide, dark, cold horizon art.
+   ub-02.jpg  portal   mixed (35%) into the portal-sun interior, tinted toward Plasma Aqua. Best: square, centred.
+   ub-03.jpg  monolith faint surface relief on the monolith faces (5%). Best: dark tileable stone/circuit texture.
+Everything looks complete with NO images. Files not listed are never requested.
+NOTE file://: Chromium treats file:// images as cross-origin for WebGL; the engine probes and silently skips
+them (no error) - textures only apply when the page is served over http(s).
+
+
+8. BUILD
+--------
+cd engine
+npm install          (three 0.170.0 + esbuild 0.24.0, node_modules stays out of dist)
+npm run build        -> dist/ub-engine.js (minified IIFE) + dist/ub-engine.size.txt
+npm run watch        rebuild on change
+
+src/index.js         global + supported()/create() guard
+src/engine.js        instance: renderer, loop, quality ladder, visibility, events, texture slots
+src/post.js          HDR post: MSAA scene RT -> bright pass -> dual-kawase bloom (5 levels) -> radial god-rays
+                     -> anamorphic flare -> composite (singularity lensing, chromatic aberration, ACES, flash,
+                     vignette, grain, scanlines, dither)
+src/journey.js       world layout, camera spline (19 control points), chapter keyframe table, demo loops
+src/glsl.js          shared GLSL (noise/fbm, fog, analytic sky) + shared uniform block
+src/palette.js       brand tokens
+src/world/*.js       sky, floor (planar reflection), sun (portal), particles (GPU streak field), monolith
+                     (incl. opening finale), clouds, rings, ribbons (rails/gates/jets), lattice, core, glow
+
+demo/index.html      harness: every scene on its own canvas + journey scrubber + chapter buttons + fps
+demo/full.html       one full-bleed scene: full.html?scene=journey&p=0.4&quality=auto&rm=0&hud=1
+                     (wheel / arrow keys scrub the journey)
+preview/             verification captures (journey p=0,.2,.4,.6,.8,1; each scene; reduced-motion frame)

@@ -1,0 +1,80 @@
+WHY THE v1 UBERMENSCH LANDING ANIMATION "IS NOT WORKING"
+=========================================================
+Subject:  brand-directions/ubermensch/landing/ (index.html, js/main.js, js/compositions.js)
+Method:   Playwright driving real Microsoft Edge 157, NON-headless, window parked off-screen
+          (--window-position=-3000,0), real GPU. Machine: AMD Radeon integrated (ANGLE D3D11) + RTX 3050
+          Laptop; Edge/WebGPU picked the AMD adapter ("powerPreference is ignored on Windows").
+          Tested from file:// and from http://127.0.0.1. Scripts: scratchpad ub2_engine/diag_v1.py, diag_v1b.py.
+
+ROOT CAUSE (one line)
+---------------------
+All v1 motion lives in the third-party "shaders" library (shaders@4.0.5), pulled at RUNTIME with a dynamic
+import() from cdn.jsdelivr.net and rendered with WebGPU ONLY. Any visitor without WebGPU or without that CDN
+gets a frozen CSS still with no error; visitors WITH both get three stacked full-viewport WebGPU compositions
+that render at 15-19 fps. Either way the client sees "animation not working".
+
+EVIDENCE
+--------
+1. Code path (js/main.js)
+   - line 7:   SHADERS_URL = 'https://cdn.jsdelivr.net/npm/shaders@4.0.5/dist/js/bundle.js'
+   - loadEngine(): if (!('gpu' in navigator)) return Promise.reject('no-webgpu');
+                   import(SHADERS_URL) ... isWebGPUSupported() else throw 'unsupported'
+   - bootShaders(): .catch(function () { /* static CSS scene remains */ })   <- every failure is silent
+   - three separate shader instances are mounted: #world (fixed, full viewport), #glyph, #finale,
+     each a deep layer stack (Godrays, Glow, FilmGrain, Vignette, ZoomBlur, Ripples, Form3D, Perspective grid,
+     FloatingParticles ...) evaluated per pixel at full canvas resolution (WORLD_SCALE = 1 on desktop).
+
+2. Measured (diag_v1b.py, 1440x900, same page, three conditions)
+   condition                         shader-ok   time-to-shader   idle frame diff*   page rAF fps idle / scrolled
+   a) WebGPU available + online      yes         0.97 s           7.24               15.4 / 19.4
+   b) WebGPU absent (navigator.gpu   no          -                0.00 (frozen)      120.8 / 120.8
+      removed = Firefox stable,
+      Safari < 26, Linux/older
+      Android Chrome, GPU blocklist)
+   c) CDN unreachable (offline,      no          -                0.00 (frozen)      120.9 / 120.9
+      firewall/CSP, opened from        console: "Failed to load resource: net::ERR_FAILED"
+      disk without network)
+   * mean absolute luminance difference between two screenshots 1.5 s apart (0 = nothing moves).
+   Without the shader stack the page itself runs at 120 fps, so the 15-19 fps in (a) is entirely the
+   WebGPU shader layers, not the DOM/CSS choreography.
+   (Captures: scratchpad ub2_engine/v1_file.png, v1_http.png, v1b_*.png.)
+
+3. Consequences
+   - Mac/iPhone Safari (pre-26) and Firefox: no WebGPU -> frozen still, silently. Most likely what the
+     client saw.
+   - Chrome/Edge with WebGPU on an integrated GPU: it "animates" as a 15-19 fps slideshow, scroll-scrubbed
+     scene changes stutter.
+   - Any offline / file:// review (e.g. a zip sent to the client), strict CSP or corporate proxy: frozen.
+   - No fps measurement, no quality ladder, no DPR/resolution reduction, no error surfaced to the page.
+
+WHAT v2 DOES INSTEAD (engine/)
+------------------------------
+- three.js r170 + all engine code bundled locally by esbuild into ONE classic IIFE (dist/ub-engine.js):
+  no import(), no CDN, no network at runtime -> identical behaviour on file:// and http.
+- WebGL2 (universally available: Safari 15+, Firefox, Chrome, Edge, Android, iOS) instead of WebGPU.
+- One canvas = one context = one scene; heavy passes run at 1/2 - 1/4 resolution (bloom, god-rays, flare,
+  planar reflection), particles are a single instanced draw.
+- Measured median-frame-time quality ladder (DPR, MSAA, reflection, particle count, bloom res, render scale).
+- Pauses itself off-screen (IntersectionObserver) and in hidden tabs.
+- Never throws: every failure (no WebGL2, shader compile, context loss) is an 'error' event and a transparent
+  canvas, so the page's CSS fallback shows - and the page KNOWS it happened.
+- Verified results: see "V2 VERIFICATION" below.
+
+V2 VERIFICATION (same machine, Edge 157 real GPU, AMD Radeon integrated, 1600x900 @ DPR 1, final bundle)
+------------------------------------------------------------------------------------------------------
+- file:// and http: all 7 scenes 'ready', 0 'error' events, 0 console errors (harness mounting 7 contexts
+  at once: ~60 fps each).
+- Single full-bleed scene, rAF fps (file / http): summit 109/108, tunnel 40/42 (heaviest: warp streaks;
+  the auto ladder settles it at med ~75 fps), lattice 77/69, rails 88/78, core 65/57, monolith 112/108;
+  journey p=0/.2/.4/.6/.8/1: 113/86/62/89/83/117.
+- Stability: journey scrubbed 0->1 three times from file:// and three times from http: 0 'error' events.
+  (The one-off 'error' another agent saw mid-run happened while dist/ub-engine.js was being rewritten by a
+  rebuild - a half-written script - not an engine fault.)
+- WebGL disabled (--disable-webgl --disable-webgl2): supported()=false, every instance emits
+  'error: WebGL2 unavailable', capabilities.renderer='none', page CSS fallback shown, nothing thrown.
+- prefers-reduced-motion: one static frame (2 s screenshot diff 0.0), loop not running; setProgress
+  re-renders a new still.
+- Off-screen canvas and hidden tab: loop stops; resumes when visible.
+- Touch/mobile emulation (390x844 @3x): starts on 'low', 120 fps.
+- Palette budget, journey sweep p=0..1 step .05: Plasma Aqua pixel share <= 7.5% (overload frame p=.8:
+  0.9%, white-hot/ultraviolet-edged), Ultraviolet <= 1.6%, Aurum <= 1%.
