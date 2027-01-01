@@ -322,6 +322,8 @@ The three previews are previews. Not done yet:
 
 What was actually run: Microsoft Edge (Chromium) on Windows 11, through Playwright, at 390, 768, 1024 and 1440 px wide (the reskin at 23 widths from 360 to 2560; the engine sites also at 1920), with a real GPU, with both test switches, with the console watched. Nothing else was run.
 
+The last run was on a fresh clone of this repository, in Edge 159 at 1440 × 900 and 390 × 844: each site loaded with no console error or warning, no failed request and no horizontal overflow; the engine went live on the full and toned sites; One / Embed, Receive / Trade / Pay, the four agent tabs and the decision buttons responded to pointer clicks on all three; both test switches and the 404 page behaved as described.
+
 What the code needs:
 
 - **Full and toned**: WebGL2 for the scene (current Chrome, Edge, Firefox, Safari 15+). Without it, or on any engine error, the page shows a CSS scene with stills and stays fully usable. The engine lowers its own quality on slow frames.
@@ -334,6 +336,7 @@ What the code needs:
 - Full: on wide desktops (from 1200 px) the hero headline runs across the monolith and sun. Fixed in the toned site only.
 - Full: on the development machine the engine's fps ladder dropped from the high tier to med during the second chapter (47 fps there). The toned site stayed on high. Not measured on other hardware.
 - Reskin: at 360 px wide, below the 390 px floor the design assumes, one platform strip clips by 5 px.
+- Reskin: Edge prints one info-level console line of its own, "Images loaded lazily and replaced with placeholders", because the page uses `loading="lazy"` images. It is a browser notice, not an error.
 - All: the arrow `→` is not in the Latin subset of JetBrains Mono and falls back to the system monospace font.
 - All: canonical and Open Graph URLs point at `https://offscript.com/` (see "Before a real launch").
 - All: a site must be at the root of its domain.

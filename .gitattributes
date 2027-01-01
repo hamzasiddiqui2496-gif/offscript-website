@@ -1,4 +1,5 @@
 # Every file is stored and checked out exactly as committed: no line-ending conversion.
 # The checks (npm run check, npm run verify) compare files byte for byte, so a checkout
-# that rewrote LF to CRLF would make them fail. All text files in this repository use LF.
+# that rewrote LF to CRLF would make them fail. Text files here use LF, except the vendored
+# lenis.LICENSE.txt (CRLF, as shipped in its package), which must stay as it is.
 * -text
