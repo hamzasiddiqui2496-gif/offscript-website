@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Offscript — The agentic operating system for on-chain finance</title>
+<meta name="description" content="One platform for regulated firms to launch and run digital asset services. Launch your own brokerage with Offscript One, or add digital assets to your app with Offscript Embed.">
+<meta name="theme-color" content="#04050A">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://offscript.com/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Offscript">
+<meta property="og:url" content="https://offscript.com/">
+<meta property="og:title" content="Offscript — The agentic operating system for on-chain finance">
+<meta property="og:description" content="One platform for regulated firms to launch and run digital asset services.">
+<meta property="og:image" content="https://offscript.com/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The offscript logo beside a monolith standing in front of a ring of light.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Offscript — The agentic operating system for on-chain finance">
+<meta name="twitter:description" content="One platform for regulated firms to launch and run digital asset services.">
+<meta name="twitter:image" content="https://offscript.com/assets/img/og.jpg">
+<meta name="twitter:image:alt" content="The offscript logo beside a monolith standing in front of a ring of light.">
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+
+<link rel="preload" href="assets/brand/assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/brand/assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Brand files, copied unchanged from the brand guide (tools/sync-brand.mjs). Order matters. -->
+<link rel="stylesheet" href="assets/brand/fonts.css">
+<link rel="stylesheet" href="assets/brand/tokens.css">
+<link rel="stylesheet" href="assets/brand/components.css">
+<link rel="stylesheet" href="assets/brand/product-screens.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<!-- Motion gate and 3 s failsafe. Tiny, blocking on purpose: it decides what the first paint looks like. -->
+<script src="assets/js/boot.js"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Organization","name":"Offscript","url":"https://offscript.com/","logo":"https://offscript.com/icon-512.png","description":"The agentic operating system for on-chain finance. One platform for regulated firms to launch and run digital asset services."}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ===== STAGE: one fixed full-viewport WebGL canvas (decorative), over a designed CSS scene ===== -->
+<div class="stage" aria-hidden="true">
+  <div class="fb">
+    <div class="fb__sky"></div>
+    <div class="fb__sun"></div>
+    <div class="fb__rays"></div>
+    <div class="fb__horizon"></div>
+    <div class="fb__floor"></div>
+    <div class="fb__mono"></div>
+  </div>
+  <div class="stage__stills" id="stills"></div>
+  <canvas class="stage__canvas" id="ub-canvas"></canvas>
+  <div class="stage__scan"></div>
+  <div class="stage__vignette"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ===== HUD: reads the real engine state (decorative) ===== -->
+<div class="hud" aria-hidden="true">
+  <i class="hud__x hud__x--tl"></i><i class="hud__x hud__x--tr"></i><i class="hud__x hud__x--bl"></i><i class="hud__x hud__x--br"></i>
+  <ol class="hud__rail">
+    <li data-ch="0"><b>00</b></li>
+    <li data-ch="1"><b>01</b></li>
+    <li data-ch="2"><b>02</b></li>
+    <li data-ch="3"><b>03</b></li>
+    <li data-ch="4"><b>04</b></li>
+    <li data-ch="5"><b>05</b></li>
+  </ol>
+  <div class="hud__meter"><span class="hud__fill"></span></div>
+  <p class="hud__read"><span id="hud-ch">00 Start</span><span class="hud__sep">/</span><span><span id="hud-pct">000</span>%</span><span class="hud__sep">/</span><span id="hud-fps">static</span></p>
+</div>
+
+<!-- ===== NAV ===== -->
+<header class="nav nav--fixed nav--clear" id="nav">
+  <a class="nav__logo" href="#top" aria-label="Offscript, back to top">
+    <img src="assets/brand/assets/logo/offscript-logo-light.svg" alt="" width="518" height="132">
+  </a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="#products">Products</a>
+    <a href="#platform">Platform</a>
+    <a href="#agents">Agents</a>
+    <a href="#why">Why Offscript</a>
+  </nav>
+  <div class="nav__meta">
+    <a class="btn btn--secondary btn--sm" href="#contact"><span>Talk to us</span></a>
+    <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
+  </div>
+</header>
+<nav class="menu" id="menu" aria-label="Menu" hidden>
+  <a href="#products"><b>01</b>Products</a>
+  <a href="#platform"><b>02</b>Platform</a>
+  <a href="#agents"><b>03</b>Agents</a>
+  <a href="#why"><b>04</b>Why Offscript</a>
+  <a href="#contact"><b>05</b>Talk to us</a>
+</nav>
+
+<main id="main">
+
+  <!-- ===== 00 HERO — summit: the monolith on the mirror, the portal-sun wakes ===== -->
+  <section class="hero" id="top" data-chapter="0" aria-labelledby="hero-title">
+    <div class="hero__screen">
+      <div class="wrap hero__in">
+        <div class="hero__copy">
+          <h1 class="t-h1 t-h1--long hero__title" id="hero-title" data-split>The agentic operating system for on-chain finance.</h1>
+          <p class="t-lead hero__sub">One platform for regulated firms to launch and run digital asset services.</p>
+          <div class="hero__cta">
+            <a class="btn magnetic" href="#contact"><span>Talk to us</span><i class="btn__arrow" aria-hidden="true"></i></a>
+            <a class="btn btn--secondary" href="#products" data-path-link="one"><span>Meet Offscript One</span></a>
+          </div>
+        </div>
+        <div class="hero__paths">
+          <p class="t-label hero__q" data-scramble><span class="dot" aria-hidden="true"></span>What do you want to launch?</p>
+          <div class="hero__cards">
+            <a class="card card--hover path" href="#products" data-path-link="one">
+              <span class="card__top"><span class="t-label t-dim">Offscript One</span><i class="btn__arrow" aria-hidden="true"></i></span>
+              <span class="path__title">Launch your own brokerage</span>
+            </a>
+            <a class="card card--hover path" href="#products" data-path-link="embed">
+              <span class="card__top"><span class="t-label t-dim">Offscript Embed</span><i class="btn__arrow" aria-hidden="true"></i></span>
+              <span class="path__title">Add digital assets to your app</span>
+            </a>
+          </div>
+        </div>
+        <p class="hero__cue" aria-hidden="true"><i></i>Scroll</p>
+      </div>
+    </div>
+
+    <!-- The product, first sight: the customer app over the back office -->
+    <div class="wrap hero__product">
+      <figure class="duo ps" data-tilt data-ps="hero" data-ps-manual>
+<!-- ps:hero-window -->
+<!-- ps:hero-phone -->
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===== 01 PRODUCTS — ascent: rise over the cloud-sea, the tunnel rings ignite ===== -->
+  <section class="section products" id="products" data-chapter="1" aria-labelledby="products-title">
+    <div class="wrap">
+      <h2 class="t-label sec-tag" id="products-title" data-reveal data-scramble><span class="dot" aria-hidden="true"></span>01 — Products</h2>
+
+      <div class="paths" role="tablist" aria-label="Product paths" data-tabs="paths" data-reveal>
+        <button class="card card--hover path path--tab is-active" type="button" role="tab" id="tab-one" aria-selected="true" aria-controls="panel-one">
+          <span class="card__top"><span class="t-label">Offscript One</span><span class="card__index">01</span></span>
+          <span class="path__body"><span class="t-h3 path__title">Launch your own brokerage</span><span class="path__text">A customer app and a back office, under your licence and brand.</span></span>
+          <span class="rail-rule" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="card card--hover path path--tab" type="button" role="tab" id="tab-embed" aria-selected="false" aria-controls="panel-embed" tabindex="-1">
+          <span class="card__top"><span class="t-label">Offscript Embed</span><span class="card__index">02</span></span>
+          <span class="path__body"><span class="t-h3 path__title">Add digital assets to your app</span><span class="path__text">Wallets, trading and payments in the app you already have, with compliance built in.</span></span>
+          <span class="rail-rule" aria-hidden="true"><i></i></span>
+        </button>
+      </div>
+
+      <div class="demos ps v0 e0" data-ps="paths" data-ps-manual>
+      <!-- Offscript One -->
+      <div class="demo-panel" id="panel-one" role="tabpanel" aria-labelledby="tab-one" tabindex="0" data-reveal>
+        <h3 class="t-h4 demo-panel__lead">Same customer, both sides.</h3>
+<!-- ps:one -->
+      </div>
+
+      <!-- Offscript Embed -->
+      <div class="demo-panel" id="panel-embed" role="tabpanel" aria-labelledby="tab-embed" tabindex="0" data-js-hide>
+        <h3 class="t-h4 demo-panel__lead">One API and SDK. Same back office.</h3>
+        <div class="embed">
+<!-- ps:embed -->
+        </div>
+      </div>
+      </div>
+
+      <p class="t-lead products__close" data-reveal>Both run on the same platform and the same back office.</p>
+    </div>
+  </section>
+
+  <!-- ===== 02 PLATFORM — lattice: through the ring tunnel, into the data strata ===== -->
+  <section class="platform" id="platform" data-chapter="2" aria-labelledby="platform-title">
+    <div class="pin" data-pin="platform">
+      <div class="pin__stage">
+        <div class="wrap stack__in ps">
+          <header class="stack__head">
+            <p class="t-label sec-tag"><span class="dot" aria-hidden="true"></span>02 — Platform</p>
+            <h2 class="t-h2" id="platform-title" data-beam>One platform under both</h2>
+          </header>
+          <ol class="layers">
+            <li class="layer">
+              <h3 class="layer__btn"><span class="layer__no">01</span><span class="layer__name">Trading</span></h3>
+              <div class="layer__more"><p class="layer__line">Buy, sell and convert, with pricing and execution built in.</p><div class="layer__chip">
+<!-- ps:strip-trading -->
+              </div></div>
+            </li>
+            <li class="layer">
+              <h3 class="layer__btn"><span class="layer__no">02</span><span class="layer__name">Custody</span></h3>
+              <div class="layer__more"><p class="layer__line">Wallets and safekeeping for client assets.</p><div class="layer__chip">
+<!-- ps:strip-custody -->
+              </div></div>
+            </li>
+            <li class="layer">
+              <h3 class="layer__btn"><span class="layer__no">03</span><span class="layer__name">Payments</span></h3>
+              <div class="layer__more"><p class="layer__line">Deposits, withdrawals and transfers, in local currency and stablecoins.</p><div class="layer__chip">
+<!-- ps:strip-payments -->
+              </div></div>
+            </li>
+            <li class="layer">
+              <h3 class="layer__btn"><span class="layer__no">04</span><span class="layer__name">Compliance</span></h3>
+              <div class="layer__more"><p class="layer__line">Onboarding checks, transaction monitoring and case files.</p><div class="layer__chip">
+<!-- ps:strip-compliance -->
+              </div></div>
+            </li>
+            <li class="layer">
+              <h3 class="layer__btn"><span class="layer__no">05</span><span class="layer__name">Reporting</span></h3>
+              <div class="layer__more"><p class="layer__line">Reconciliation, audit trail and regulatory reports.</p><div class="layer__chip">
+<!-- ps:strip-reporting -->
+              </div></div>
+            </li>
+            <li class="layer">
+              <h3 class="layer__btn"><span class="layer__no">06</span><span class="layer__name">Back office</span></h3>
+              <div class="layer__more"><p class="layer__line">The CRM your team runs the business from.</p><div class="layer__chip">
+<!-- ps:strip-backoffice -->
+              </div></div>
+            </li>
+          </ol>
+          <div class="holo" aria-hidden="true">
+            <div class="holo__frame">
+              <div class="plates"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div>
+              <p class="holo__idx"><span id="holo-no">01</span> / 06</p>
+              <p class="t-h3 holo__name" id="holo-name">Trading</p>
+              <p class="holo__line" id="holo-line">Buy, sell and convert, with pricing and execution built in.</p>
+              <div class="holo__chip" id="holo-chip"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap platform__more ps">
+      <div class="platform__win" data-reveal>
+<!-- ps:balances -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 03 AGENTS — rails: skim the rails of light toward the singularity ===== -->
+  <section class="section agents" id="agents" data-chapter="3" aria-labelledby="agents-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="t-label sec-tag" data-reveal data-scramble><span class="dot" aria-hidden="true"></span>03 — Agents</p>
+        <h2 class="t-h2" id="agents-title" data-reveal data-beam>Agentic by design</h2>
+        <p class="t-lead" data-reveal>AI agents prepare the case. Your team makes the call.</p>
+      </header>
+
+      <div class="agents__demo ps k0 w3" data-ps="agents" data-ps-manual>
+        <div class="tabs" role="tablist" aria-label="Sample cases" data-reveal>
+          <button role="tab" type="button" id="tab-monitoring" data-tab="monitoring" aria-selected="true" aria-controls="g3-demo">Monitoring</button>
+          <button role="tab" type="button" id="tab-onboarding" data-tab="onboarding" aria-selected="false" aria-controls="g3-demo" tabindex="-1">Onboarding</button>
+          <button role="tab" type="button" id="tab-support" data-tab="support" aria-selected="false" aria-controls="g3-demo" tabindex="-1">Support</button>
+          <button role="tab" type="button" id="tab-recon" data-tab="reconciliation" aria-selected="false" aria-controls="g3-demo" tabindex="-1">Reconciliation</button>
+        </div>
+        <div class="agents__win" data-reveal>
+<!-- ps:agents-window -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 04 WHY OFFSCRIPT — core: orbit the singularity; overload as the number lands ===== -->
+  <section class="why pin" id="why" data-chapter="4" data-pin="why" aria-labelledby="why-title">
+    <div class="pin__stage">
+      <div class="wrap why__in">
+        <h2 class="t-label sec-tag" id="why-title"><span class="dot" aria-hidden="true"></span>04 — Why Offscript</h2>
+        <ol class="beats">
+          <li class="beat">
+            <p class="t-label beat__no">01 / 03</p>
+            <h3 class="t-h1 beat__line" data-words>It's yours.</h3>
+            <p class="t-lead beat__text">Your licence, brand, customers and data. No vendor lock-in.</p>
+          </li>
+          <li class="beat">
+            <p class="t-label beat__no">02 / 03</p>
+            <h3 class="t-h1 beat__line" data-words>Already connected.</h3>
+            <p class="t-lead beat__text">Banks and liquidity in place on day one.</p>
+          </li>
+          <li class="beat beat--num">
+            <p class="t-label beat__no">03 / 03</p>
+            <h3 class="t-display beat__line"><span class="odo" data-odo="$200B" aria-label="200 billion dollars">$200B</span></h3>
+            <p class="t-lead beat__text">carried by platforms our team built before Offscript.</p>
+          </li>
+        </ol>
+        <div class="why__bar" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 05 CONTACT — monolith: it parts; the form stands in the door of light ===== -->
+  <section class="contact" id="contact" data-chapter="5" aria-labelledby="contact-title">
+    <div class="contact__light" aria-hidden="true"><i class="contact__beam"></i><i class="contact__door contact__door--l"></i><i class="contact__door contact__door--r"></i></div>
+    <div class="wrap contact__in">
+      <div class="contact__copy">
+        <p class="t-label sec-tag" data-reveal data-scramble><span class="dot" aria-hidden="true"></span>05 — Talk to us</p>
+        <h2 class="t-h2" id="contact-title" data-reveal data-beam>Tell us what you want to launch.</h2>
+      </div>
+      <form class="contact__form hud-frame" id="contact-form" novalidate method="post" enctype="text/plain" action="mailto:hello@offscript.com?subject=Talk%20to%20us" data-reveal>
+        <fieldset class="choices">
+          <legend class="field__label">I want to</legend>
+          <label class="choice"><input type="radio" name="intent" value="Run my own brokerage" checked><span>Run my own brokerage</span></label>
+          <label class="choice"><input type="radio" name="intent" value="Add digital assets to my app"><span>Add digital assets to my app</span></label>
+        </fieldset>
+        <div class="field">
+          <label class="field__label" for="f-email">Work email</label>
+          <input class="field__control" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@company.com" required aria-describedby="f-email-hint">
+          <p class="field__hint" id="f-email-hint"></p>
+        </div>
+        <div class="hp" aria-hidden="true"><label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn btn--block magnetic" type="submit"><span>Talk to us</span><i class="btn__arrow" aria-hidden="true"></i></button>
+        <p class="form__note contact__note" id="form-note" role="status" aria-live="polite" tabindex="-1"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot__mark" aria-hidden="true"><img src="assets/brand/assets/logo/offscript-logo-light.svg" alt="" width="518" height="132" loading="lazy" decoding="async"></p>
+    <div class="foot__base">
+      <a class="foot__logo" href="#top" aria-label="Offscript, back to top"><img src="assets/brand/assets/logo/offscript-logo-light.svg" alt="" width="518" height="132" loading="lazy" decoding="async"></a>
+      <nav class="foot__links" aria-label="Footer">
+        <a href="#products">Products</a>
+        <a href="#platform">Platform</a>
+        <a href="#agents">Agents</a>
+        <a href="#why">Why Offscript</a>
+      </nav>
+      <p class="foot__copy">© 2026 Offscript</p>
+    </div>
+  </div>
+</footer>
+
+<noscript><style>.stage__canvas, .hud, .hero__cue { display: none !important; }</style></noscript>
+
+<script src="assets/js/config.js" defer></script>
+<script src="assets/vendor/lenis.min.js" defer></script>
+<script src="assets/brand/product-screens.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

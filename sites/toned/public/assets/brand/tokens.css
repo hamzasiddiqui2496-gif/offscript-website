@@ -1,0 +1,198 @@
+/* ==========================================================================
+   offscript — design tokens  ·  v1.0  ·  direction: Übermensch 2.0
+   The single source of truth. Import this file; never retype a value.
+
+     <link rel="stylesheet" href="tokens.css">
+
+   Contents: colour · type · space · layout · shape · motion · 3D/post · layers.
+   Custom properties only: no selectors other than :root, no @font-face
+   (faces live in fonts.css), no component rules (components.css).
+   Contrast ratios in comments are WCAG 2.x, measured against --void.
+   ========================================================================== */
+
+:root {
+  /* ---------------------------------------------------------------- colour · brand (fixed) */
+  --void: #04050A;            /* canvas. every frame starts here */
+  --obsidian: #0A0C14;        /* surfaces, cards, panels */
+  --chrome: #E8EEF2;          /* type and hairlines. 17.40:1 */
+  --aqua: #37ECD7;            /* Plasma Aqua. primary light, the only action colour. 13.71:1 */
+  --uv: #7B61FF;              /* Ultraviolet. glow only. 4.84:1 (never body text) */
+  --aurum: #C8A24A;           /* Aurum. foil, print, ceremony. never UI. 8.46:1 */
+  --ion: #FFFFFF;             /* Ion White. white-hot core, emphasis. 20.36:1 */
+
+  /* ---------------------------------------------------------------- colour · derived */
+  --surf-2: #10131E;          /* raised surface, hover */
+  --surf-3: #161A27;          /* highest surface, pressed */
+  --chrome-2: #AEB8C2;        /* secondary text. 10.12:1 */
+  --chrome-3: #7C8691;        /* labels, meta. 5.50:1 (not on --surf-3 below 18px) */
+  --uv-t: #9A86FF;            /* Ultraviolet for text: errors, warnings. 7.01:1 */
+  --aqua-deep: #0A6F64;       /* aqua on light grounds (print). 5.17:1 on --chrome */
+  --aurum-hi: #E9CF86;        /* foil highlight */
+  --aurum-deep: #8C6E25;      /* foil shadow */
+  --line: rgba(232, 238, 242, .14);    /* every decorative hairline */
+  --line-2: rgba(232, 238, 242, .28);  /* emphasised hairline, section rules */
+  --line-3: rgba(232, 238, 242, .40);  /* boundaries of controls: inputs, outline buttons. >= 3:1 */
+  --logo-light: #F4F5F6;      /* logo ink, light. locked with the logo */
+  --logo-ink: #0A0A0C;        /* logo ink, dark. locked with the logo */
+
+  /* ---------------------------------------------------------------- colour · semantic (use these in components) */
+  --bg: var(--void);
+  --surface: var(--obsidian);
+  --surface-raised: var(--surf-2);
+  --surface-pressed: var(--surf-3);
+  --text: var(--chrome);
+  --text-strong: var(--ion);
+  --text-2: var(--chrome-2);
+  --text-3: var(--chrome-3);
+  --action: var(--aqua);
+  --on-action: var(--void);
+  --border: var(--line);
+  --border-strong: var(--line-2);
+  --border-control: var(--line-3);
+  --focus: var(--aqua);
+  --focus-on-action: var(--ion);
+  --live: var(--aqua);        /* success, live, settled */
+  --error: var(--uv-t);       /* error, warning. never red, never aurum */
+  --scrim: rgba(4, 5, 10, .60);         /* over imagery, behind type */
+  --scrim-heavy: rgba(4, 5, 10, .85);
+  --glow-aqua: 0 0 8px rgba(55, 236, 215, .7);   /* light points only: 6px dots, 1px rules */
+  --focus-ring: 0 0 0 3px rgba(55, 236, 215, .16);
+
+  /* caps per view (documentation; enforce in review) */
+  --cap-aqua: 12%;
+  --cap-uv: 6%;
+  --cap-aurum: 2%;
+
+  /* ---------------------------------------------------------------- type · families */
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;                    /* 800 / 900, uppercase */
+  --font-sans: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;                /* 300 / 400 / 600 */
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;    /* 400 / 500 */
+
+  /* ---------------------------------------------------------------- type · scale (fluid 390 -> 1440; px = rem x 16) */
+  --fs-mega: clamp(4rem, .1rem + 16vw, 14.5rem);                /* 64 -> 232 */
+  --fs-display: clamp(2.875rem, -.143rem + 12.381vw, 11rem);    /* 46 -> 176 */
+  --fs-h1: clamp(2.25rem, .486rem + 7.238vw, 7rem);             /* 36 -> 112 */
+  --fs-h1-long: clamp(2rem, .7rem + 5.333vw, 5.5rem);           /* 32 -> 88. a first headline that runs past six words */
+  --fs-h2: clamp(1.75rem, .729rem + 4.19vw, 4.5rem);            /* 28 -> 72 */
+  --fs-h3: clamp(1.375rem, .864rem + 2.095vw, 2.75rem);         /* 22 -> 44 */
+  --fs-h4: clamp(1.25rem, 1.157rem + .381vw, 1.5rem);           /* 20 -> 24 */
+  --fs-lead: clamp(1.125rem, .986rem + .571vw, 1.5rem);         /* 18 -> 24 */
+  --fs-body: clamp(1rem, .977rem + .095vw, 1.0625rem);          /* 16 -> 17 */
+  --fs-ui: .9375rem;                                            /* 15 */
+  --fs-small: clamp(.8125rem, .79rem + .095vw, .875rem);        /* 13 -> 14 */
+  --fs-data: clamp(.8125rem, .79rem + .095vw, .875rem);         /* 13 -> 14 */
+  --fs-label: clamp(.6875rem, .676rem + .048vw, .71875rem);     /* 11 -> 11.5 */
+
+  --lh-mega: .8;
+  --lh-display: .86;
+  --lh-h1: .9;
+  --lh-h2: .96;
+  --lh-h3: 1.02;
+  --lh-h4: 1.12;
+  --lh-lead: 1.45;
+  --lh-body: 1.6;
+  --lh-small: 1.55;
+  --lh-label: 1.35;
+  --lh-data: 1.5;
+
+  --ls-mega: -.035em;
+  --ls-display: -.035em;
+  --ls-h1: -.03em;
+  --ls-h2: -.02em;
+  --ls-h3: -.015em;
+  --ls-h4: -.005em;
+  --ls-lead: -.005em;
+  --ls-ui: .005em;
+  --ls-label: .14em;
+
+  --fw-display: 800;
+  --fw-display-black: 900;
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-ui: 600;
+  --fw-label: 500;
+
+  --measure: 68ch;            /* longest line of body text */
+  --measure-lead: 47.5rem;    /* 760px */
+
+  /* ---------------------------------------------------------------- space (4px base, fourteen steps) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+  --space-9: 64px;
+  --space-10: 96px;
+  --space-11: 128px;
+  --space-12: 160px;
+  --space-13: 200px;
+  --space-14: 256px;
+
+  /* ---------------------------------------------------------------- layout */
+  --cols: 12;                                   /* 4 below 768 */
+  --content-max: 1440px;
+  --margin: clamp(20px, 4.45vw, 64px);          /* 20 @390 -> 64 @1440 */
+  --gutter: clamp(16px, 1.67vw, 24px);          /* 16 -> 24 */
+  --section: clamp(112px, 13.9vw, 200px);       /* section padding, top and bottom */
+  --horizon: 62%;                               /* horizon line, from the top of any scene */
+  --nav-h: 76px;                                /* 64 below 768 */
+  /* breakpoints (custom properties cannot be used in media queries; these are the reference values)
+     --bp-sm: 390px   design floor
+     --bp-md: 768px   4 -> 12 columns, burger -> links
+     --bp-lg: 1024px  two-column sections
+     --bp-xl: 1440px  design ceiling; margins stop growing */
+
+  /* ---------------------------------------------------------------- shape */
+  --radius: 0;                /* there is no radius. anywhere. */
+  --chamfer: 10px;            /* default cut: top-right + bottom-left */
+  --chamfer-sm: 8px;          /* small buttons */
+  --chamfer-xs: 6px;          /* tags */
+  --hairline: 1px;
+  --hud-leg: 18px;            /* corner-bracket leg */
+  --control-h: 52px;
+  --control-h-sm: 40px;
+  --device-w: 288px;          /* product frame, phone form */
+  --hit-min: 44px;            /* smallest touch target */
+
+  /* ---------------------------------------------------------------- motion */
+  --dur-snap: 240ms;          /* hover, focus, UI state */
+  --dur-impact: 640ms;        /* headline breach, stat lock, button press */
+  --dur-ascend: 1400ms;       /* reveals, scene fade-in, count-ups */
+  --dur-orbit: 2400ms;        /* camera moves, page transitions */
+  --ease-snap: cubic-bezier(.2, 0, 0, 1);
+  --ease-impact: cubic-bezier(.05, .7, .1, 1);
+  --ease-ascend: cubic-bezier(.16, 1, .3, 1);
+  --ease-orbit: cubic-bezier(.65, 0, .35, 1);
+  --stagger-char: 18ms;
+  --stagger-block: 80ms;
+  --scrub-lerp: .08;          /* scroll-linked smoothing */
+  --reduced-fade: 200ms;      /* every impact collapses to this under prefers-reduced-motion */
+
+  /* ---------------------------------------------------------------- 3D / post (UberEngine 2.0.0 as built; read by JS) */
+  --fx-bloom-rest: .7;
+  --fx-bloom-peak: 1.7;       /* overload, journey p = .78 */
+  --fx-aberration-rest: .003;
+  --fx-aberration-peak: .016;
+  --fx-fov-rest: 46;
+  --fx-fov-peak: 64;          /* warp through the ring tunnel, p = .37 */
+  --fx-grain: .022;           /* .014 under reduced motion */
+  --fx-vignette: .85;
+  --fx-scanline: .03;
+  --fx-dpr-cap: 2;
+  --fx-pointer-lerp: .06;
+
+  /* ---------------------------------------------------------------- layers */
+  --z-stage: 0;               /* fixed WebGL canvas and its fallback */
+  --z-content: 10;
+  --z-hud: 30;
+  --z-nav: 40;
+  --z-grain: 50;
+  --z-overlay: 60;
+  --z-cursor: 70;
+  --z-skip: 100;
+
+  color-scheme: dark;
+}
