@@ -1,0 +1,31 @@
+{
+  "name": "offscript-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The offscript one-page website in three versions (full, toned, reskin). Static HTML, CSS and JavaScript; the tools need only Node.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "serve:full": "node sites/full/tools/serve.mjs",
+    "serve:toned": "node sites/toned/tools/serve.mjs",
+    "serve:reskin": "node sites/reskin/tools/serve.mjs",
+    "sync": "node sites/full/tools/sync-brand.mjs && node sites/toned/tools/sync-brand.mjs && node sites/reskin/tools/sync-brand.mjs",
+    "build:full": "node sites/full/tools/sync-brand.mjs && node sites/full/tools/build.mjs",
+    "build:toned": "node sites/toned/tools/sync-brand.mjs && node sites/toned/tools/copy-pages.mjs",
+    "build:reskin": "node sites/reskin/tools/sync-brand.mjs && node sites/reskin/tools/build.mjs",
+    "build": "npm run build:full && npm run build:toned && npm run build:reskin",
+    "check:full": "node sites/full/tools/check.mjs",
+    "check:toned": "node sites/toned/tools/check.mjs",
+    "check:reskin": "node sites/reskin/tools/check.mjs",
+    "check": "npm run check:full && npm run check:toned && npm run check:reskin",
+    "verify": "node tools/verify-output.mjs",
+    "test": "npm run check && npm run verify",
+    "build:engine": "node tools/engine.mjs",
+    "check:engine": "node tools/engine.mjs --check",
+    "deploy:full": "node tools/deploy.mjs full",
+    "deploy:toned": "node tools/deploy.mjs toned",
+    "deploy:reskin": "node tools/deploy.mjs reskin"
+  }
+}
