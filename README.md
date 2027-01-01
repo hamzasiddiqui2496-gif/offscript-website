@@ -336,7 +336,7 @@ What the code needs:
 - Full: on wide desktops (from 1200 px) the hero headline runs across the monolith and sun. Fixed in the toned site only.
 - Full: on the development machine the engine's fps ladder dropped from the high tier to med during the second chapter (47 fps there). The toned site stayed on high. Not measured on other hardware.
 - Reskin: at 360 px wide, below the 390 px floor the design assumes, one platform strip clips by 5 px.
-- Reskin: Edge prints one info-level console line of its own, "Images loaded lazily and replaced with placeholders", because the page uses `loading="lazy"` images. It is a browser notice, not an error.
+- Reskin: Edge prints one info-level console line of its own, "Images loaded lazily and replaced with placeholders". It is a browser notice about lazily loaded images, not an error; the full and toned sites did not show it.
 - All: the arrow `→` is not in the Latin subset of JetBrains Mono and falls back to the system monospace font.
 - All: canonical and Open Graph URLs point at `https://offscript.com/` (see "Before a real launch").
 - All: a site must be at the root of its domain.
